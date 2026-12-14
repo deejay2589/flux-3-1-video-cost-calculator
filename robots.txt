@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deejay2589.github.io/flux-3-1-video-cost-calculator/sitemap.xml
