@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLUX 3.1 Video Cost Calculator — Price per Clip, With Launch Discount</title>
+<meta name="description" content="Calculate what a FLUX 3.1 Video clip costs on the Black Forest Labs API: fast vs quality, text/image vs reference-to-video, 720p to 4K, 5–20 seconds. Applies the 50% launch discount automatically.">
+<link rel="canonical" href="https://deejay2589.github.io/flux-3-1-video-cost-calculator/">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px 48px;line-height:1.55;color:#1a1a1a;background:#fafafa}
+h1{font-size:1.7rem;line-height:1.25}h2{margin-top:2em;font-size:1.2rem}
+.card{background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:20px;margin:20px 0}
+label{display:block;font-weight:600;margin:14px 0 4px}
+select,input{width:100%;padding:10px;font-size:1rem;border:1px solid #bbb;border-radius:8px;box-sizing:border-box}
+.result{font-size:1.15rem;margin-top:18px}.big{font-size:2rem;font-weight:700}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #e3e3e3;padding:8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.promo{background:#fff7e0;border:1px solid #e8c95a;border-radius:8px;padding:12px 16px}
+small{color:#555}details{margin:10px 0}summary{font-weight:600;cursor:pointer}
+footer{margin-top:3em;color:#555;font-size:.9rem}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How much does FLUX 3.1 Video cost per second?","acceptedAnswer":{"@type":"Answer","text":"Black Forest Labs API list prices per second of output video: quality text/image-to-video $0.12 (720p), $0.22 (1080p), $0.28 (2K), $0.41 (4K); quality reference-to-video/edit $0.13/$0.23/$0.30/$0.44. Fast mode is $0.02 per second cheaper at every tier. A 50% launch discount applies until December 23, 2026, then 25% off until January 6, 2027."}},
+{"@type":"Question","name":"How much is a 10-second FLUX 3.1 Video clip?","acceptedAnswer":{"@type":"Answer","text":"At list price, 10 seconds of quality 1080p text-to-video costs $2.20 ($1.10 during the 50% launch discount). The cheapest option, fast 720p, is $1.00 list ($0.50 discounted). The most expensive, quality 4K reference-to-video, is $4.40 list ($2.20 discounted)."}},
+{"@type":"Question","name":"Is FLUX 3.1 Video cheaper than FLUX 3 Video?","acceptedAnswer":{"@type":"Answer","text":"At 720p and 1080p, yes: quality text-to-video drops from $0.15 to $0.12 per second at 720p (-20%) and $0.24 to $0.22 at 1080p. At 2K and 4K the quality rates are unchanged ($0.28 and $0.41), and fast mode undercuts both by $0.02 per second."}}
+]}
+</script>
+</head>
+<body>
+<h1>FLUX 3.1 Video Cost Calculator</h1>
+<p>Black Forest Labs released <strong>FLUX 3.1 Video</strong> on December 9, 2026 (BFL API, FLUX Studio and fal). It bills <strong>per second of output video</strong> across 16 rate tiers — mode × workflow × resolution. Pick your settings to see the exact per-clip and batch cost.</p>
+<p class="promo" id="promoNote"></p>
+
+<div class="card">
+<label for="mode">Mode</label>
+<select id="mode">
+<option value="quality">Quality (default)</option>
+<option value="fast">Fast — $0.02/s cheaper at every tier</option>
+</select>
+<label for="workflow">Workflow</label>
+<select id="workflow">
+<option value="text">Text to Video / Image to Video</option>
+<option value="ref">Reference to Video / Edit</option>
+</select>
+<label for="res">Resolution</label>
+<select id="res">
+<option value="0">720p (HD)</option>
+<option value="1" selected>1080p (FHD)</option>
+<option value="2">2K (QHD)</option>
+<option value="3">4K (UHD)</option>
+</select>
+<label for="dur">Clip length (seconds, 5–20)</label>
+<input id="dur" type="number" min="5" max="20" step="1" value="10">
+<label for="clips">Number of clips</label>
+<input id="clips" type="number" min="1" max="10000" step="1" value="1">
+<div class="result" id="out"></div>
+</div>
+
+<h2>Full price table (list, per second of output)</h2>
+<table>
+<tr><th>Mode / workflow</th><th>720p</th><th>1080p</th><th>2K</th><th>4K</th></tr>
+<tr><td>Quality, text / image</td><td>$0.12</td><td>$0.22</td><td>$0.28</td><td>$0.41</td></tr>
+<tr><td>Quality, reference / edit</td><td>$0.13</td><td>$0.23</td><td>$0.30</td><td>$0.44</td></tr>
+<tr><td>Fast, text / image</td><td>$0.10</td><td>$0.20</td><td>$0.26</td><td>$0.39</td></tr>
+<tr><td>Fast, reference / edit</td><td>$0.11</td><td>$0.21</td><td>$0.28</td><td>$0.42</td></tr>
+</table>
+<p><small>Source: Black Forest Labs pricing / release notes, December 9, 2026. 1 BFL credit = $0.01. Audio is always on and included. Clips run 5–20 seconds at 24 fps.</small></p>
+
+<h2>FLUX 3.1 vs FLUX 3 Video</h2>
+<p>Quality text-to-video got cheaper at the resolutions most people use: 720p fell from $0.15 to $0.12/s (−20%) and 1080p from $0.24 to $0.22/s (−8%). 2K ($0.28) and 4K ($0.41) quality rates are unchanged, but the new fast mode undercuts every tier by $0.02/s. References and edits carry only a $0.01–$0.03/s surcharge over text-to-video.</p>
+
+<h2>FAQ</h2>
+<details><summary>How much is a typical 10-second clip?</summary>
+<p>Quality 1080p text-to-video: $2.20 at list, $1.10 during the 50% launch discount. Cheapest possible: fast 720p at $1.00 list / $0.50 discounted. Most expensive: quality 4K reference-to-video at $4.40 list / $2.20 discounted.</p></details>
+<details><summary>When does the launch discount end?</summary>
+<p>50% off runs December 9–23, 2026 on the BFL API, then 25% off from December 23, 2026 to January 6, 2027. After that, list prices apply. This calculator applies whichever tier is active today automatically — check the banner above. Third-party platforms such as fal may run their own schedules.</p></details>
+<details><summary>What actually drives the cost?</summary>
+<p>Resolution first (4K costs ~3.4× 720p in quality mode), then duration, then workflow (references add $0.01–$0.03/s). Fast mode saves a flat $0.02/s — worth $0.40 on a 20-second clip, proportionally more at 720p than at 4K. Drafting at fast 720p and re-rendering finals at quality 1080p is the cheapest common workflow.</p></details>
+
+<footer>
+<p>Independent calculator, not affiliated with Black Forest Labs. Prices checked December 14, 2026; verify current rates on the BFL pricing page before budgeting. More free tools: <a href="https://deejay2589.github.io/">all calculators</a> · <a href="https://deejay2589.github.io/genie-4-cost-calculator/">Genie 4 Cost Calculator</a> · <a href="https://deejay2589.github.io/chatgpt-codex-usage-calculator/">ChatGPT Codex Usage Calculator</a></p>
+</footer>
+
+<script>
+var RATES={
+ quality:{text:[0.12,0.22,0.28,0.41],ref:[0.13,0.23,0.30,0.44]},
+ fast:{text:[0.10,0.20,0.26,0.39],ref:[0.11,0.21,0.28,0.42]}
+};
+function discount(){
+ var now=new Date();
+ var d1=new Date("2026-12-23T00:00:00Z"), d2=new Date("2027-01-06T00:00:00Z"), d0=new Date("2026-12-09T00:00:00Z");
+ if(now>=d0&&now<d1)return{mult:0.5,label:"50% launch discount is active (until December 23, 2026), then 25% off until January 6, 2027."};
+ if(now>=d1&&now<d2)return{mult:0.75,label:"25% launch discount is active (until January 6, 2027). List prices apply after that."};
+ return{mult:1,label:"Launch discount has ended — showing Black Forest Labs list prices."};
+}
+function money(x){return "$"+x.toFixed(2);}
+function calc(){
+ var mode=document.getElementById("mode").value;
+ var wf=document.getElementById("workflow").value;
+ var res=parseInt(document.getElementById("res").value,10);
+ var dur=Math.min(20,Math.max(5,parseFloat(document.getElementById("dur").value)||10));
+ var clips=Math.max(1,parseInt(document.getElementById("clips").value,10)||1);
+ var rate=RATES[mode][wf][res];
+ var d=discount();
+ var perClip=rate*dur*d.mult, listClip=rate*dur;
+ var html='<div class="big">'+money(perClip)+' <small>per clip</small></div>';
+ html+="<p>"+money(rate*d.mult)+" per second";
+ if(d.mult<1)html+=" (list "+money(rate)+"/s, "+money(listClip)+" per clip before discount)";
+ html+="<br>Total for "+clips+" clip"+(clips>1?"s":"")+": <strong>"+money(perClip*clips)+"</strong>";
+ if(d.mult<1)html+=" — you save "+money((listClip-perClip)*clips)+" vs list";
+ html+="</p>";
+ document.getElementById("out").innerHTML=html;
+ document.getElementById("promoNote").textContent=d.label;
+}
+["mode","workflow","res","dur","clips"].forEach(function(id){
+ document.getElementById(id).addEventListener("input",calc);
+ document.getElementById(id).addEventListener("change",calc);
+});
+calc();
+</script>
+</body>
+</html>
